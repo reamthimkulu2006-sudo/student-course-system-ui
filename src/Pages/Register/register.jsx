@@ -1,83 +1,66 @@
-import { useState } from "react";
-import { Link } from "react-router-dom";
+import { useState, useEffect } from "react";
+import axios from "axios";
+import { useNavigate } from "react-router-dom";
 import "./register.css";
 
 function Register() {
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    password: "",
-  });
+  const [formData, setFormData] = useState({ username: "", email: "", password: "" });
+  const navigate = useNavigate();
+
+  // Redirect if already logged in
+  useEffect(() => {
+    if (localStorage.getItem("token")) {
+      navigate("/dashboard");
+    }
+  }, [navigate]);
 
   const handleChange = (e) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value,
-    });
+    setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-
-    console.log(formData);
-
-    alert("Registration Successful!");
+    try {
+      await axios.post("http://localhost:5000/api/auth/register", formData);
+      alert("Registration successful! Please login.");
+      navigate("/login");
+    } catch (err) {
+      console.error(err);
+      alert("Registration failed. Try again.");
+    }
   };
 
   return (
-    <div className="register-page">
-      <div className="register-card">
-        <h1 className="register-title">Create Account</h1>
-
-        <p className="register-subtitle">
-          Join the Student Course Management System
-        </p>
-
-        <form onSubmit={handleSubmit}>
-          <input
-            className="register-input"
-            type="text"
-            name="name"
-            placeholder="Full Name"
-            value={formData.name}
-            onChange={handleChange}
-            required
-          />
-
-          <input
-            className="register-input"
-            type="email"
-            name="email"
-            placeholder="Email Address"
-            value={formData.email}
-            onChange={handleChange}
-            required
-          />
-
-          <input
-            className="register-input"
-            type="password"
-            name="password"
-            placeholder="Password"
-            value={formData.password}
-            onChange={handleChange}
-            required
-          />
-
-          <button type="submit" className="register-btn">
-            Register
-          </button>
-        </form>
-
-        <div className="bottom-link">
-          <p>
-            Already have an account?{" "}
-            <Link to="/login" className="auth-link">
-              Login Here
-            </Link>
-          </p>
-        </div>
-      </div>
+    <div className="auth-container">
+      <h1>Create Account</h1>
+<p>Join the School Management System</p>
+      <form onSubmit={handleSubmit} className="auth-form">
+        <input
+          type="text"
+          name="username"
+          placeholder="Username"
+          value={formData.username}
+          onChange={handleChange}
+          required
+        />
+        <input
+          type="email"
+          name="email"
+          placeholder="Email"
+          value={formData.email}
+          onChange={handleChange}
+          required
+        />
+        <input
+          type="password"
+          name="password"
+          placeholder="Password"
+          value={formData.password}
+          onChange={handleChange}
+          required
+        />
+        <button type="submit" className="btn">Sign Up</button>
+      </form>
     </div>
   );
 }

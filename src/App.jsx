@@ -1,44 +1,120 @@
-import { Routes, Route, Link } from "react-router-dom";
-import Login from "./Pages/Login/login";
-import Register from "./Pages/Register/register";
-import "./App.css";
+import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
 
-function Home() {
-  return (
-    <div className="home-page">
-      <div className="hero-section">
-        <h1>Student Course Management System</h1>
+import Navbar from "./Components/Navbar";
+import Footer from "./Components/Footer";  
+import ProtectedRoute from "./Components/ProtectedRoute";
 
-        <p>
-          Manage students, courses, registrations, and academic records
-          through one centralized platform.
-        </p>
-
-        <div className="hero-buttons">
-          <Link to="/login">
-            <button className="btn-login">
-              Login
-            </button>
-          </Link>
-
-          <Link to="/register">
-            <button className="btn-register">
-              Register
-            </button>
-          </Link>
-        </div>
-      </div>
-    </div>
-  );
-}
+import Dashboard from "./Pages/Dashboard/Dashboard";
+import Students from "./Pages/Students/Students";
+import Courses from "./Pages/Courses/Courses";
+import Lessons from "./Pages/Lessons/Lessons";
+import Profile from "./Pages/Profile/Profile";
+import Login from "./Pages/Login/Login";
+import Register from "./Pages/Register/Register";
+import Attendance from "./Pages/Attendance/Attendance";
+import Grades from "./Pages/Grades/Grades";
+import Settings from "./Pages/Settings/Settings";
 
 function App() {
+  const token = localStorage.getItem("token");
+
   return (
-    <Routes>
-      <Route path="/" element={<Home />} />
-      <Route path="/login" element={<Login />} />
-      <Route path="/register" element={<Register />} />
-    </Routes>
+    <Router>
+      <Navbar />
+
+      <Routes>
+        {/* Public Routes */}
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
+
+        {/* Protected Routes */}
+        <Route
+          path="/dashboard"
+          element={
+            <ProtectedRoute>
+              <Dashboard />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/students"
+          element={
+            <ProtectedRoute>
+              <Students />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/courses"
+          element={
+            <ProtectedRoute>
+              <Courses />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/lessons"
+          element={
+            <ProtectedRoute>
+              <Lessons />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/profile"
+          element={
+            <ProtectedRoute>
+              <Profile />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/attendance"
+          element={
+            <ProtectedRoute>
+              <Attendance />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/grades"
+          element={
+            <ProtectedRoute>
+              <Grades />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/settings"
+          element={
+            <ProtectedRoute>
+              <Settings />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Default Route */}
+        <Route
+          path="/"
+          element={
+            token ? (
+              <Navigate to="/dashboard" replace />
+            ) : (
+              <Navigate to="/login" replace />
+            )
+          }
+        />
+      </Routes>
+
+      <Footer />
+    </Router>
   );
 }
 
