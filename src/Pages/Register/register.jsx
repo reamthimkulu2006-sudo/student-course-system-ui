@@ -32,7 +32,8 @@ function Register() {
 
   return (
     <div className="auth-container">
-      <h1>Register</h1>
+      <h1>Create Account</h1>
+<p>Join the School Management System</p>
       <form onSubmit={handleSubmit} className="auth-form">
         <input
           type="text"

@@ -33,7 +33,8 @@ function Login() {
 
   return (
     <div className="auth-container">
-      <h1>Login</h1>
+      <h1>Welcome Back</h1>
+<p>Please sign in to continue</p>
       <form onSubmit={handleSubmit} className="auth-form">
         <input
           type="email"

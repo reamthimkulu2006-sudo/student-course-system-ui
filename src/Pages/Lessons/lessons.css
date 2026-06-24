@@ -84,3 +84,8 @@ h1 {
 .delete-btn:hover {
   background: #c62828;
 }
+
+.auth-container p {
+  margin-bottom: 20px;
+  color: #dbeafe;
+}

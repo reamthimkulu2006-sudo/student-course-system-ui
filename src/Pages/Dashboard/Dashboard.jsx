@@ -11,9 +11,23 @@ import {
   CategoryScale,
   LinearScale,
 } from "chart.js";
+import {
+  FaUsers,
+  FaBook,
+  FaClipboardList,
+} from "react-icons/fa";
+
 import "./dashboard.css";
 
-ChartJS.register(Title, Tooltip, Legend, ArcElement, BarElement, CategoryScale, LinearScale);
+ChartJS.register(
+  Title,
+  Tooltip,
+  Legend,
+  ArcElement,
+  BarElement,
+  CategoryScale,
+  LinearScale
+);
 
 function Dashboard() {
   const [stats, setStats] = useState({
@@ -24,6 +38,7 @@ function Dashboard() {
 
   const [courseData, setCourseData] = useState([]);
   const [lessonData, setLessonData] = useState([]);
+  const [students, setStudents] = useState([]);
 
   useEffect(() => {
     fetchStats();
@@ -31,15 +46,36 @@ function Dashboard() {
 
   const fetchStats = async () => {
     try {
-      const studentsRes = await axios.get("http://localhost:5000/api/students", {
-        headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
-      });
-      const coursesRes = await axios.get("http://localhost:5000/api/courses", {
-        headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
-      });
-      const lessonsRes = await axios.get("http://localhost:5000/api/lessons", {
-        headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
-      });
+      const token = localStorage.getItem("token");
+
+      const studentsRes = await axios.get(
+        "http://localhost:5000/api/students",
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      const coursesRes = await axios.get(
+        "http://localhost:5000/api/courses",
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      const lessonsRes = await axios.get(
+        "http://localhost:5000/api/lessons",
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      setStudents(studentsRes.data);
 
       setStats({
         students: studentsRes.data.length,
@@ -47,55 +83,83 @@ function Dashboard() {
         lessons: lessonsRes.data.length,
       });
 
-      // Example: count students per course
-      const courseCounts = coursesRes.data.map((c) => ({
-        title: c.title,
-        count: studentsRes.data.filter((s) => s.course === c.title).length,
+      const courseCounts = coursesRes.data.map((course) => ({
+        title: course.title,
+        count: studentsRes.data.filter(
+          (student) => student.course === course.title
+        ).length,
       }));
+
       setCourseData(courseCounts);
 
-      // Example: lessons per course
-      const lessonCounts = coursesRes.data.map((c) => ({
-        title: c.title,
-        count: lessonsRes.data.filter((l) => l.courseId === c._id).length,
+      const lessonCounts = coursesRes.data.map((course) => ({
+        title: course.title,
+        count: lessonsRes.data.filter(
+          (lesson) => lesson.courseId === course._id
+        ).length,
       }));
-      setLessonData(lessonCounts);
 
+      setLessonData(lessonCounts);
     } catch (err) {
-      console.error(err);
-      alert("Failed to fetch dashboard stats");
+      console.error("Dashboard Error:", err);
+      alert("Failed to fetch dashboard data");
     }
   };
 
   const barData = {
-    labels: courseData.map((c) => c.title),
+    labels: courseData.map((course) => course.title),
     datasets: [
       {
         label: "Students per Course",
-        data: courseData.map((c) => c.count),
+        data: courseData.map((course) => course.count),
         backgroundColor: "#42a5f5",
       },
     ],
   };
 
   const pieData = {
-    labels: lessonData.map((l) => l.title),
+    labels: lessonData.map((lesson) => lesson.title),
     datasets: [
       {
         label: "Lessons per Course",
-        data: lessonData.map((l) => l.count),
-        backgroundColor: ["#0d47a1", "#1976d2", "#42a5f5", "#64b5f6", "#bbdefb"],
+        data: lessonData.map((lesson) => lesson.count),
+        backgroundColor: [
+          "#0d47a1",
+          "#1976d2",
+          "#42a5f5",
+          "#64b5f6",
+          "#90caf9",
+        ],
       },
     ],
   };
 
   return (
     <div className="dashboard">
-      <h1>Dashboard</h1>
+      <h1>🎓 Dashboard</h1>
+
+      <p className="dashboard-subtitle">
+        Welcome to your School Course Management Dashboard
+      </p>
+
       <div className="stats">
-        <div className="card">Total Students: {stats.students}</div>
-        <div className="card">Courses Offered: {stats.courses}</div>
-        <div className="card">Lessons Scheduled: {stats.lessons}</div>
+        <div className="card">
+          <FaUsers className="card-icon" />
+          <h3>Total Students</h3>
+          <p>{stats.students}</p>
+        </div>
+
+        <div className="card">
+          <FaBook className="card-icon" />
+          <h3>Courses Offered</h3>
+          <p>{stats.courses}</p>
+        </div>
+
+        <div className="card">
+          <FaClipboardList className="card-icon" />
+          <h3>Lessons Scheduled</h3>
+          <p>{stats.lessons}</p>
+        </div>
       </div>
 
       <div className="charts">
@@ -103,10 +167,62 @@ function Dashboard() {
           <h2>Students per Course</h2>
           <Bar data={barData} />
         </div>
+
         <div className="chart-card">
           <h2>Lessons per Course</h2>
           <Pie data={pieData} />
         </div>
+      </div>
+
+      <div className="summary-section">
+        <h2>Quick Summary</h2>
+
+        <div className="summary-grid">
+          <div className="summary-card">
+            <h3>Students</h3>
+            <p>{stats.students} registered students</p>
+          </div>
+
+          <div className="summary-card">
+            <h3>Courses</h3>
+            <p>{stats.courses} active courses</p>
+          </div>
+
+          <div className="summary-card">
+            <h3>Lessons</h3>
+            <p>{stats.lessons} scheduled lessons</p>
+          </div>
+        </div>
+      </div>
+
+      <div className="students-section">
+        <h2>Student List</h2>
+
+        <table className="students-table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Course</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            {students.length > 0 ? (
+              students.map((student) => (
+                <tr key={student._id}>
+                  <td>{student.name}</td>
+                  <td>{student.email}</td>
+                  <td>{student.course}</td>
+                </tr>
+              ))
+            ) : (
+              <tr>
+                <td colSpan="3">No students found</td>
+              </tr>
+            )}
+          </tbody>
+        </table>
       </div>
     </div>
   );

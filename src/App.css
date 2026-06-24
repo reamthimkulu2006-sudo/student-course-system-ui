@@ -108,3 +108,27 @@ body {
   color: #dbeafe;
   line-height: 1.6;
 }
+
+body::before {
+  content: "";
+  position: fixed;
+  width: 500px;
+  height: 500px;
+  background: rgba(59,130,246,0.15);
+  border-radius: 50%;
+  top: -200px;
+  right: -200px;
+  z-index: -1;
+}
+
+body::after {
+  content: "";
+  position: fixed;
+  width: 400px;
+  height: 400px;
+  background: rgba(37,99,235,0.15);
+  border-radius: 50%;
+  bottom: -150px;
+  left: -150px;
+  z-index: -1;
+}
